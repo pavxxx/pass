@@ -17,7 +17,20 @@ app.get("/{*splat}", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "public", "index.html"));
 });
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () =>
-  console.log(`VaultX server running on http://localhost:${PORT}`)
-);
+// Start server function
+function startServer(port = 5000) {
+  return new Promise((resolve) => {
+    const server = app.listen(port, () => {
+      console.log(`VaultX listening on http://localhost:${port}`);
+      resolve(server);
+    });
+  });
+}
+
+// Start immediately if executed directly (e.g., via `npm start`)
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  startServer(PORT);
+}
+
+module.exports = { startServer, app };
