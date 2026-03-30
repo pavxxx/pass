@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultX — Secure Password Manager</title>
+  <meta name="description" content="VaultX is a sleek, secure password manager to store and manage your credentials safely." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Animated background orbs -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ========== AUTH SCREEN ========== -->
+  <div id="auth-screen" class="screen active">
+    <div class="auth-container">
+      <div class="auth-branding">
+        <div class="logo-icon">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" rx="14" fill="url(#logo-grad)" />
+            <path d="M24 14C19.58 14 16 17.58 16 22V24H14C12.9 24 12 24.9 12 26V36C12 37.1 12.9 38 14 38H34C35.1 38 36 37.1 36 36V26C36 24.9 35.1 24 34 24H32V22C32 17.58 28.42 14 24 14ZM24 17C26.76 17 29 19.24 29 22V24H19V22C19 19.24 21.24 17 24 17ZM24 29C25.1 29 26 29.9 26 31C26 32.1 25.1 33 24 33C22.9 33 22 32.1 22 31C22 29.9 22.9 29 24 29Z" fill="white"/>
+            <defs>
+              <linearGradient id="logo-grad" x1="0" y1="0" x2="48" y2="48">
+                <stop stop-color="#6C5CE7" />
+                <stop offset="1" stop-color="#A29BFE" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1 class="brand-name">VaultX</h1>
+        <p class="brand-tagline">Your passwords, <span class="gradient-text">beautifully</span> secured.</p>
+      </div>
+
+      <div class="auth-card glass-card">
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+          <button id="tab-signup" class="auth-tab" onclick="switchTab('signup')">Sign Up</button>
+          <div class="tab-indicator" id="tab-indicator"></div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form active" onsubmit="handleLogin(event)">
+          <div class="input-group">
+            <label for="login-email">Email</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M22 7L13.03 12.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <input type="email" id="login-email" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="login-password">Password</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+              <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password" />
+              <button type="button" class="toggle-pw" onclick="togglePwVisibility(this)" aria-label="Toggle password visibility">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="login-btn">
+            <span class="btn-text">Sign In</span>
+            <span class="btn-loader" hidden></span>
+          </button>
+          <div id="login-error" class="error-msg" hidden></div>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="signup-form" class="auth-form" onsubmit="handleSignup(event)">
+          <div class="input-group">
+            <label for="signup-email">Email</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M22 7L13.03 12.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <input type="email" id="signup-email" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="signup-password">Create Password</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+              <input type="password" id="signup-password" placeholder="••••••••" required minlength="6" autocomplete="new-password" />
+              <button type="button" class="toggle-pw" onclick="togglePwVisibility(this)" aria-label="Toggle password visibility">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="signup-btn">
+            <span class="btn-text">Create Account</span>
+            <span class="btn-loader" hidden></span>
+          </button>
+          <div id="signup-error" class="error-msg" hidden></div>
+          <div id="signup-success" class="success-msg" hidden></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== DASHBOARD SCREEN ========== -->
+  <div id="dashboard-screen" class="screen">
+    <!-- Top bar -->
+    <header class="topbar glass-card">
+      <div class="topbar-left">
+        <div class="logo-icon-sm">
+          <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" rx="14" fill="url(#logo-grad2)" />
+            <path d="M24 14C19.58 14 16 17.58 16 22V24H14C12.9 24 12 24.9 12 26V36C12 37.1 12.9 38 14 38H34C35.1 38 36 37.1 36 36V26C36 24.9 35.1 24 34 24H32V22C32 17.58 28.42 14 24 14ZM24 17C26.76 17 29 19.24 29 22V24H19V22C19 19.24 21.24 17 24 17ZM24 29C25.1 29 26 29.9 26 31C26 32.1 25.1 33 24 33C22.9 33 22 32.1 22 31C22 29.9 22.9 29 24 29Z" fill="white"/>
+            <defs>
+              <linearGradient id="logo-grad2" x1="0" y1="0" x2="48" y2="48">
+                <stop stop-color="#6C5CE7" />
+                <stop offset="1" stop-color="#A29BFE" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="topbar-brand">VaultX</span>
+      </div>
+      <div class="topbar-right">
+        <span class="user-email" id="user-email-display"></span>
+        <button class="btn-ghost" onclick="handleLogout()" id="logout-btn" title="Sign Out">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card glass-card">
+          <div class="stat-icon" style="--accent: #6C5CE7">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-number" id="stat-total">0</span>
+            <span class="stat-label">Total Passwords</span>
+          </div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon" style="--accent: #00B894">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-number">AES-256</span>
+            <span class="stat-label">Encryption</span>
+          </div>
+        </div>
+        <div class="stat-card glass-card">
+          <div class="stat-icon" style="--accent: #FDCB6E">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-number">24/7</span>
+            <span class="stat-label">Access Anytime</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Bar -->
+      <div class="action-bar">
+        <h2 class="section-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          My Vault
+        </h2>
+        <div class="action-btns">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="search-input" placeholder="Search vault..." oninput="filterPasswords()" />
+          </div>
+          <button class="btn-primary btn-sm" onclick="openAddModal()" id="add-password-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add New
+          </button>
+        </div>
+      </div>
+
+      <!-- Password List -->
+      <div id="password-list" class="password-list">
+        <!-- Cards injected by JS -->
+      </div>
+      <div id="empty-state" class="empty-state" hidden>
+        <div class="empty-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+        </div>
+        <h3>Your vault is empty</h3>
+        <p>Click <strong>"Add New"</strong> to store your first password securely.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========== ADD / EDIT MODAL ========== -->
+  <div id="modal-overlay" class="modal-overlay" hidden onclick="closeModal(event)">
+    <div class="modal glass-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="modal-title">Add New Password</h3>
+        <button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+      </div>
+      <form id="add-form" onsubmit="handleAddPassword(event)">
+        <div class="input-group">
+          <label for="add-site">Website / App</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <input type="text" id="add-site" placeholder="e.g. Google, Netflix" required />
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="add-username">Username / Email</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="add-username" placeholder="your@email.com" />
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="add-password">Password</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+            <input type="text" id="add-password" placeholder="Enter or generate a password" required />
+            <button type="button" class="toggle-pw generate-btn" onclick="generatePassword()" title="Generate password" aria-label="Generate password">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            </button>
+          </div>
+          <!-- Password Strength Bar -->
+          <div class="strength-bar-container">
+            <div class="strength-bar" id="strength-bar"></div>
+          </div>
+          <span class="strength-text" id="strength-text"></span>
+        </div>
+        <!-- Password Generator Options -->
+        <div class="generator-options" id="generator-options" hidden>
+          <div class="gen-row">
+            <label for="gen-length">Length: <span id="gen-length-val">16</span></label>
+            <input type="range" id="gen-length" min="8" max="64" value="16" oninput="updateGenLength()" />
+          </div>
+          <div class="gen-toggles">
+            <label class="gen-toggle"><input type="checkbox" id="gen-upper" checked /> A-Z</label>
+            <label class="gen-toggle"><input type="checkbox" id="gen-lower" checked /> a-z</label>
+            <label class="gen-toggle"><input type="checkbox" id="gen-digits" checked /> 0-9</label>
+            <label class="gen-toggle"><input type="checkbox" id="gen-symbols" checked /> !@#</label>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="add-submit-btn">
+          <span class="btn-text">Save to Vault</span>
+          <span class="btn-loader" hidden></span>
+        </button>
+        <div id="add-error" class="error-msg" hidden></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

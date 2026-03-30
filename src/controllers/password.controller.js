@@ -1,5 +1,5 @@
 const crypto = require("crypto");
-const Password = require("../models/password.js");
+const { readDB, writeDB, generateId } = require("../config/db");
 
 const algorithm = "aes-256-cbc";
 const key = Buffer.from(process.env.ENCRYPTION_KEY);
@@ -22,25 +22,68 @@ function decrypt(text) {
   return decrypted.toString();
 }
 
-exports.storePassword = async (req, res) => {
-  const encrypted = encrypt(req.body.password);
+exports.storePassword = (req, res) => {
+  try {
+    const { site, username, password } = req.body;
+    if (!site || !password) {
+      return res.status(400).json({ msg: "Site and password are required" });
+    }
 
-  await Password.create({
-    userId: req.user.id,
-    site: req.body.site,
-    encryptedPassword: encrypted
-  });
+    const encrypted = encrypt(password);
+    const db = readDB();
 
-  res.json({ msg: "Password stored securely" });
+    const entry = {
+      _id: generateId(),
+      userId: req.user.id,
+      site,
+      username: username || "",
+      encryptedPassword: encrypted
+    };
+
+    db.passwords.push(entry);
+    writeDB(db);
+
+    res.json({ msg: "Password stored securely", id: entry._id });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ msg: "Server error" });
+  }
 };
 
-exports.getPasswords = async (req, res) => {
-  const data = await Password.find({ userId: req.user.id });
+exports.getPasswords = (req, res) => {
+  try {
+    const db = readDB();
+    const userPasswords = db.passwords.filter(p => p.userId === req.user.id);
 
-  const result = data.map(item => ({
-    site: item.site,
-    password: decrypt(item.encryptedPassword)
-  }));
+    const result = userPasswords.map(item => ({
+      id: item._id,
+      site: item.site,
+      username: item.username || "",
+      password: decrypt(item.encryptedPassword)
+    }));
 
-  res.json(result);
+    res.json(result);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ msg: "Server error" });
+  }
+};
+
+exports.deletePassword = (req, res) => {
+  try {
+    const db = readDB();
+    const index = db.passwords.findIndex(
+      p => p._id === req.params.id && p.userId === req.user.id
+    );
+
+    if (index === -1) return res.status(404).json({ msg: "Not found" });
+
+    db.passwords.splice(index, 1);
+    writeDB(db);
+
+    res.json({ msg: "Deleted" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ msg: "Server error" });
+  }
 };
